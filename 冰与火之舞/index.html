@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冰与火之舞 · 网页版 (A Dance of Fire and Ice)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 顶部游戏 HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <button id="btnPause" class="icon-btn" title="暂停 (Esc)">⏸ 暂停</button>
+      <div class="level-badge">
+        <span id="hudLevelCode">1-X</span>
+        <span id="hudLevelName">冰与火之舞</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="hudProgressText">0%</span>
+        <span id="hudBpmText">150 BPM</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat-pill">
+        <span class="stat-label">准度</span>
+        <span id="hudAccuracy">100.0%</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">连击</span>
+        <span id="hudCombo">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主菜单 / 选关界面 -->
+  <div id="menuOverlay" class="overlay">
+    <div class="menu-container">
+      <header class="hero">
+        <div class="orbit-logo" aria-hidden="true">
+          <span class="dot fire"></span>
+          <span class="ring"></span>
+          <span class="dot ice"></span>
+        </div>
+        <h1>冰与火之舞</h1>
+        <p class="subtitle">A Dance of Fire and Ice · 三难度精选关卡</p>
+      </header>
+
+      <div class="level-grid">
+        <article class="level-card easy" data-level="easy">
+          <div class="card-top">
+            <span class="diff-tag">简单 · EASY</span>
+            <span class="world-tag">World 1-X</span>
+          </div>
+          <h2>冰与火之舞</h2>
+          <p class="song-en">A Dance of Fire and Ice</p>
+          <div class="card-meta">
+            <span>🎵 150 BPM</span>
+            <span>⏱ 约 42 秒</span>
+            <span>★☆☆☆☆</span>
+          </div>
+          <p class="card-desc">经典四拍与直角转弯入门曲目，节奏平稳，适合熟悉双星交替旋转手感。</p>
+          <div class="card-best" id="best-easy">最高准度: --</div>
+          <button class="play-btn" data-level="easy">开始挑战</button>
+        </article>
+
+        <article class="level-card medium" data-level="medium">
+          <div class="card-top">
+            <span class="diff-tag">中等 · MEDIUM</span>
+            <span class="world-tag">World 6-X</span>
+          </div>
+          <h2>PULSE (脉冲)</h2>
+          <p class="song-en">PULSE</p>
+          <div class="card-meta">
+            <span>🎵 175 BPM</span>
+            <span>⏱ 约 48 秒</span>
+            <span>★★★☆☆</span>
+          </div>
+          <p class="card-desc">高频切分音、45° 斜角连打与反向漩涡交替出现，考验节奏切换能力。</p>
+          <div class="card-best" id="best-medium">最高准度: --</div>
+          <button class="play-btn" data-level="medium">开始挑战</button>
+        </article>
+
+        <article class="level-card hard" data-level="hard">
+          <div class="card-top">
+            <span class="diff-tag">困难 · HARD</span>
+            <span class="world-tag">World B-X</span>
+          </div>
+          <h2>Thanks For Playing My Game</h2>
+          <p class="song-en">感谢游玩</p>
+          <div class="card-meta">
+            <span>🎵 150 → 300 BPM</span>
+            <span>⏱ 约 52 秒</span>
+            <span>★★★★★</span>
+          </div>
+          <p class="card-desc">终极加速挑战！包含快速阶梯、连续急转与翻倍至 300 BPM 的高速段落。</p>
+          <div class="card-best" id="best-hard">最高准度: --</div>
+          <button class="play-btn" data-level="hard">开始挑战</button>
+        </article>
+      </div>
+
+      <section class="settings-bar">
+        <label class="toggle-item">
+          <input type="checkbox" id="chkPractice" />
+          <span>无敌练习模式（失误不碎裂）</span>
+        </label>
+        <div class="offset-control">
+          <span>音频偏移校准:</span>
+          <button id="btnOffsetDec" class="mini-btn">-</button>
+          <span id="offsetValue">0 ms</span>
+          <button id="btnOffsetInc" class="mini-btn">+</button>
+        </div>
+        <div class="controls-hint">
+          操作方式：按 <b>空格 / J / K / F / D</b> 或 <b>鼠标左键</b> 踩点 · <b>R</b> 重开 · <b>Esc</b> 暂停
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 暂停弹窗 -->
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2>游戏暂停</h2>
+      <p id="pauseLevelInfo">1-X · 冰与火之舞</p>
+      <div class="modal-actions">
+        <button id="btnResume" class="primary-btn">继续游戏</button>
+        <button id="btnRestartPause" class="secondary-btn">重新开始 (R)</button>
+        <button id="btnBackMenuPause" class="ghost-btn">返回选关</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算 / 失败弹窗 -->
+  <div id="resultOverlay" class="overlay hidden">
+    <div class="modal-card result-card">
+      <div id="resultBadge" class="result-badge">CLEAR!</div>
+      <h2 id="resultTitle">恭喜通关！</h2>
+      <p id="resultSub">1-X · 冰与火之舞</p>
+
+      <div class="result-stats">
+        <div class="r-stat">
+          <span class="r-label">最终准度</span>
+          <span id="resAccuracy" class="r-value">100.0%</span>
+        </div>
+        <div class="r-stat">
+          <span class="r-label">最大连击</span>
+          <span id="resCombo" class="r-value">0</span>
+        </div>
+        <div class="r-stat">
+          <span class="r-label">完成进度</span>
+          <span id="resProgress" class="r-value">100%</span>
+        </div>
+      </div>
+
+      <div class="judge-breakdown">
+        <span class="j-perfect">完美: <b id="resPerfect">0</b></span>
+        <span class="j-early">偏早: <b id="resEarly">0</b></span>
+        <span class="j-late">偏晚: <b id="resLate">0</b></span>
+        <span class="j-miss">失误: <b id="resMiss">0</b></span>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnRetryResult" class="primary-btn">再来一次 (R)</button>
+        <button id="btnMenuResult" class="secondary-btn">返回选关</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
